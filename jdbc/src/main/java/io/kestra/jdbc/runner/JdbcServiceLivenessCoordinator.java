@@ -12,6 +12,7 @@ import io.kestra.core.server.ServiceType;
 import io.kestra.core.server.WorkerTaskRestartStrategy;
 import io.kestra.core.utils.IdUtils;
 import io.kestra.jdbc.repository.AbstractJdbcServiceInstanceRepository;
+import io.kestra.scheduler.VNodeController;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.context.annotation.Value;
 import io.micronaut.scheduling.annotation.Scheduled;
@@ -56,8 +57,9 @@ public final class JdbcServiceLivenessCoordinator extends AbstractServiceLivenes
                                           final LockService lockService,
                                           final ServiceRegistry serviceRegistry,
                                           final ServerConfig serverConfig,
+                                          final VNodeController VNodeController,
                                           @Value("${kestra.server.service.purge.retention}") final Duration purgeRetention) {
-        super(serviceInstanceRepository, serviceRegistry, serverConfig);
+        super(serviceInstanceRepository, serviceRegistry, serverConfig, VNodeController);
         this.serviceInstanceRepository = serviceInstanceRepository;
         this.lockService = lockService;
         this.purgeRetention = purgeRetention;

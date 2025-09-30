@@ -1,6 +1,7 @@
 package io.kestra.core.server;
 
 import io.kestra.core.repositories.ServiceInstanceRepositoryInterface;
+import io.kestra.scheduler.VNodeController;
 import io.micronaut.core.annotation.Introspected;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +39,8 @@ public abstract class AbstractServiceLivenessCoordinator extends AbstractService
     protected final ServiceLivenessStore store;
 
     protected final ServiceRegistry serviceRegistry;
+    
+    protected final VNodeController VNodeController;
 
     // mutable for testing purpose
     protected String serverId = ServerInstance.INSTANCE_ID;
@@ -51,10 +54,12 @@ public abstract class AbstractServiceLivenessCoordinator extends AbstractService
     @Inject
     public AbstractServiceLivenessCoordinator(final ServiceLivenessStore store,
                                               final ServiceRegistry serviceRegistry,
-                                              final ServerConfig serverConfig) {
+                                              final ServerConfig serverConfig,
+                                              final VNodeController VNodeController) {
         super(TASK_NAME, serverConfig);
         this.serviceRegistry = serviceRegistry;
         this.store = store;
+        this.VNodeController = VNodeController;
     }
 
     /**
@@ -70,7 +75,7 @@ public abstract class AbstractServiceLivenessCoordinator extends AbstractService
             );
             return;
         }
-
+        
         // Update all RUNNING but non-responding services to DISCONNECTED.
         handleAllNonRespondingServices(now);
 
@@ -84,6 +89,9 @@ public abstract class AbstractServiceLivenessCoordinator extends AbstractService
         handleAllServiceInNotRunningState();
 
         maybeDetectAndLogNewConnectedServices();
+        
+        // May reassign scheduler VNodes
+        VNodeController.checkServicesAndRebalanceVNodes();
     }
 
     /**
